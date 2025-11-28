@@ -1,4 +1,4 @@
-version: '3.8'
+
 
 services:
   postgres:
@@ -13,12 +13,19 @@ services:
       - '${POSTGRES_PORT:-5432}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-user} -d ${POSTGRES_DB:-ebook-manager}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   minio:
-    image: minio/minio:RELEASE.2025-10-15T17-29-55Z
+    image: minio/minio:RELEASE.2024-09-22T00-33-43Z
     container_name: ebook-minio
     restart: always
     environment:
+      # Use the same env var names as the server service (with safe defaults)
+      # These default to minioadmin/minioadmin if you don't set MINIO_ACCESS_KEY/SECRET
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
     ports:
@@ -48,9 +55,12 @@ services:
       # Minio — point to the minio container
       MINIO_ENDPOINT: ${MINIO_ENDPOINT:-minio}
       MINIO_PORT: ${MINIO_PORT:-9000}
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-monusersecure}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-motdepasseTresFort123!}
       MINIO_BUCKET: ${MINIO_BUCKET:-ebooks}
+      JWT_SECRET: ${JWT_SECRET:-a-very-secret-key-that-you-should-change}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-60m}
     ports:
       - '${PORT:-3001}:3001'
 

@@ -9,6 +9,11 @@ RUN apt-get update \
         python3 \
         build-essential \
         ca-certificates \
+        zlib1g \
+        libpam-modules \
+        libpam-modules-bin \
+        libpam-runtime \
+        libpam0g \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy package files and install deps
@@ -28,7 +33,7 @@ RUN npm prune --production
 FROM node:20-bookworm-slim AS runner
 WORKDIR /app
 
-# Ensure the final image also has updated system packages
+# Update system packages and patch critical libs
 RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \

@@ -2,7 +2,8 @@
   "name": "ebook-manager-backend",
   "version": "0.0.1",
   "description": "E-book manager backend",
-  "author": "",
+  "author": "Ricardo",
+  "type": "module",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
